@@ -21,7 +21,7 @@ export function simular(estado: EstadoPartida, dias: number, opciones: OpcionesS
     desde,
     hasta,
     estadoNuevo: recorrido.estadoNuevo,
-    cambios: cambiosDelAvance(entrada, recorrido, opciones.avanceId, sumarDias(desde, 1), hasta),
+    cambios: cambiosDelAvance(entrada, recorrido, opciones.avanceId, sumarDias(desde, 1), hasta, opciones.catalogo),
     avisos: avisosEn(recorrido.estadoNuevo, opciones.catalogo, recorrido.flujos).map(sinFecha),
     personasNuevas: recorrido.personasNuevas,
     flujos: recorrido.flujos,

@@ -40,6 +40,7 @@ export const EsquemaTipoAviso = z.enum([
   'saldoNegativo',
   'obraQueNoPudoEmpezar',
   'caravanaQueNoPudoSalir',
+  'tratoQueNoSeHara',
   'edificioTerminadoSinProduccion',
   'mejoraTerminada',
   'recursoPerdido',

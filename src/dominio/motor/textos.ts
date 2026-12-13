@@ -190,6 +190,41 @@ export function hechoTrasladoLlegado(origen: string, destino: string, dia: strin
   return ajustarTexto(`Caravana de ${origen} llegada a ${destino} · ${dia}`, MAXIMO_TEXTO)
 }
 
+/** Por qué un trato no se hace un día (D-131). */
+const POR_QUE_NO_SE_HACE = {
+  existencias: 'no hay existencias bastantes',
+  dinero: 'no hay dinero bastante',
+  ruta: 'faltan los días de viaje',
+} as const
+
+/** «Trato con Los enanos: la venta de madera no se hizo, no hay existencias bastantes · 15» (D-131). */
+export function hechoTratoNoHecho(
+  mercado: string,
+  operacion: 'compra' | 'venta',
+  recurso: string,
+  motivo: keyof typeof POR_QUE_NO_SE_HACE,
+  dia: string,
+): string {
+  return ajustarTexto(
+    `Trato con ${mercado}: la ${operacion} de ${minusculaInicial(recurso)} no se hizo, ${POR_QUE_NO_SE_HACE[motivo]} · ${dia}`,
+    MAXIMO_TEXTO,
+  )
+}
+
+/** «Trato con Los enanos: la venta de madera del 15 de mayo no se hará, no hay existencias bastantes» (D-131). */
+export function avisoTratoQueNoSeHara(
+  mercado: string,
+  operacion: 'compra' | 'venta',
+  recurso: string,
+  motivo: keyof typeof POR_QUE_NO_SE_HACE,
+  fecha: string,
+): string {
+  return ajustarTexto(
+    `Trato con ${mercado}: la ${operacion} de ${minusculaInicial(recurso)} del ${fecha} no se hará, ${POR_QUE_NO_SE_HACE[motivo]}`,
+    MAXIMO_TEXTO,
+  )
+}
+
 /** «La bolsa de Tharan» o «La caja de Bree»: la bolsa es la del personaje (§6.4 l.808). */
 export function laCajaDe(dominio: Dominio): string {
   return dominio.tipo === 'personaje' ? `La bolsa de ${dominio.nombre}` : `La caja de ${dominio.nombre}`

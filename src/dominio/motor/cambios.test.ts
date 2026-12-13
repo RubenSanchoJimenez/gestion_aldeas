@@ -25,7 +25,7 @@ function cambiosTras(estado: EstadoPartida, dias: number): CambioAvance[] {
     nuevoId: idsEnSerie('sim'),
     catalogo: catalogosDeEjemplo(),
   })
-  return cambiosDelAvance(estado, recorrido, 'sim', sumarDias(desde, 1), hasta)
+  return cambiosDelAvance(estado, recorrido, 'sim', sumarDias(desde, 1), hasta, catalogosDeEjemplo())
 }
 
 /** Solo los textos de los hechos, en su orden. */

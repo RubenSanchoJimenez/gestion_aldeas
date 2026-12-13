@@ -61,6 +61,8 @@ export type Suceso =
   | { tipo: 'vueltaCaravana'; dominioId: Id; fecha: Fecha; mercadoId: Id }
   | { tipo: 'obraTerminada'; dominioId: Id; fecha: Fecha; nombre: string }
   | { tipo: 'llegadaTraslado'; dominioId: Id; fecha: Fecha; destinoId: Id }
+  /** Un trato que no se hizo ese día por falta de carga, de dinero o de ruta (D-131). */
+  | { tipo: 'tratoNoSale'; dominioId: Id; fecha: Fecha; tratoId: Id; motivo: 'existencias' | 'dinero' | 'ruta' }
 
 /** Un aviso en memoria, con la fecha que sirve para ordenarlo; se guarda sin ella (T11). */
 export interface AvisoConFecha extends AvisoAvance {

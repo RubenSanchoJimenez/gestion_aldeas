@@ -4,13 +4,16 @@ import { formatearDiaDelAvance, formatearTramoDelAvance } from '../calendario/fo
 import type { CambioAvance } from '../modelo/avance'
 import type { Id } from '../modelo/comunes'
 import type { EstadoPartida } from '../modelo/documento'
+import type { CatalogosEnCopia } from '../modelo/catalogos'
 import type { Recorrido } from './bucle'
 import {
+  nombreDeRecurso,
   hechoCaravanaDeVuelta,
   hechoEventoTerminado,
   hechoLocalesCobrados,
   hechoObraTerminada,
   hechoTrasladoLlegado,
+  hechoTratoNoHecho,
   hechoTributoPagado,
 } from './textos'
 
@@ -31,6 +34,7 @@ export function cambiosDelAvance(
   avanceId: Id,
   primerDia: Fecha,
   hasta: Fecha,
+  catalogo: CatalogosEnCopia,
 ): CambioAvance[] {
   // «3 · 4 · 1» de P5: los movimientos de cada dominio con este avanceId, nuevos o programados aplicados.
   const movimientosPorDominio = new Map<Id, number>()
@@ -118,6 +122,28 @@ export function cambiosDelAvance(
           tipo: 'hecho',
           dominioId: suceso.dominioId,
           texto: hechoObraTerminada(suceso.nombre, dia(suceso.fecha)),
+        },
+      })
+      continue
+    }
+    if (suceso.tipo === 'tratoNoSale') {
+      const trato = estado.tratos.find((t) => t.id === suceso.tratoId)
+      if (trato === undefined) {
+        continue
+      }
+      hechos.push({
+        numero,
+        posicion: posiciones.get(suceso.dominioId) ?? posiciones.size,
+        cambio: {
+          tipo: 'hecho',
+          dominioId: suceso.dominioId,
+          texto: hechoTratoNoHecho(
+            mercados.get(trato.mercadoId) ?? trato.mercadoId,
+            trato.operacion,
+            nombreDeRecurso(catalogo, trato.carga.recursoId),
+            suceso.motivo,
+            dia(suceso.fecha),
+          ),
         },
       })
       continue

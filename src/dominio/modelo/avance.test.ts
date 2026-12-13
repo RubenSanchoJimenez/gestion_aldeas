@@ -28,7 +28,7 @@ describe('EsquemaAvanceRegistrado', () => {
     expect(EsquemaAvanceRegistrado.safeParse({ ...DEL_10_AL_12, aplicadoEl: '17/09/2026' }).success).toBe(false)
   })
 
-  it('tipa los tres cambios de P5 y los doce avisos de la tabla de §9', () => {
+  it('tipa los tres cambios de P5 y los doce avisos de la tabla de §9 más el de los tratos (D-131)', () => {
     expect(EsquemaTipoAviso.options).toEqual([
       'faltaDeRecurso',
       'faltaPrevista',
@@ -39,6 +39,7 @@ describe('EsquemaAvanceRegistrado', () => {
       'saldoNegativo',
       'obraQueNoPudoEmpezar',
       'caravanaQueNoPudoSalir',
+      'tratoQueNoSeHara',
       'edificioTerminadoSinProduccion',
       'mejoraTerminada',
       'recursoPerdido',

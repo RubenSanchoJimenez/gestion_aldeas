@@ -3,6 +3,7 @@ import { hayDeTodo, sacarDelAlmacen, sumarAlAlmacen } from '../almacen'
 import { pagarEntero, pagoProgramado } from '../caja'
 import { aplicarProgramado, type Contexto, type Dia } from '../contexto'
 import { nombreDeRecurso } from '../textos'
+import { lanzarTratos } from './tratos'
 
 /**
  * Paso 3: inicio de obras, salida de caravanas y entrada de compras y recepciones del almacén (§9 l.1275;
@@ -12,6 +13,7 @@ import { nombreDeRecurso } from '../textos'
 export function pasoInicio(ctx: Contexto, dia: Dia): void {
   iniciarObras(ctx, dia)
   salirCaravanas(ctx, dia)
+  lanzarTratos(ctx, dia)
   entrarAlmacen(ctx, dia)
 }
 

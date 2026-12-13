@@ -8,6 +8,7 @@ import { avisosDeAlmacen } from './almacen'
 import { avisosDeDeudas } from './deudas'
 import { avisosDeImpago, avisosDeSaldoNegativo } from './dinero'
 import { avisosDePagoNoCubierto } from './pagoNoCubierto'
+import { avisosDeTratos } from './tratos'
 import { avisosDeEdificios, avisosDeObrasYCaravanas } from './pendientes'
 
 /**
@@ -23,6 +24,7 @@ export function avisosEn(estado: EstadoPartida, catalogo: CatalogosEnCopia, ocur
       ...avisosDePagoNoCubierto(estado, catalogo),
       ...avisosDeAlmacen(estado, catalogo, ocurrido),
       ...avisosDeObrasYCaravanas(estado, catalogo),
+      ...avisosDeTratos(estado, catalogo),
       ...avisosDeEdificios(estado),
     ],
     estado.dominios,

@@ -13,6 +13,7 @@ const DESTINOS: Record<TipoAviso, [SeccionPersonaje, SeccionAsentamiento]> = {
   saldoNegativo: ['bolsa', 'tesoreria'],
   obraQueNoPudoEmpezar: ['resumen', 'produccion'],
   caravanaQueNoPudoSalir: ['resumen', 'comercio'],
+  tratoQueNoSeHara: ['resumen', 'comercio'],
   edificioTerminadoSinProduccion: ['resumen', 'produccion'],
   mejoraTerminada: ['resumen', 'produccion'],
   recursoPerdido: ['resumen', 'comercio'],
