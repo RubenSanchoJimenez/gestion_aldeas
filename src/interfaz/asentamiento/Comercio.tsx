@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { progresoDeCaravana } from '../../dominio/almacen/progreso'
+import { frecuenciaInicial, proximaFecha, TEXTO_TIPO } from '../../dominio/calendario/formularioFrecuencia'
+import type { Recurrencia } from '../../dominio/calendario/recurrencia'
 import { formatearOro } from '../../dominio/dinero/formato'
+import { redondearMitadArriba } from '../../dominio/dinero/importe'
 import { crearCaravana, editarCaravana, eliminarCaravana } from '../../dominio/edicion/caravanas'
 import { bloqueoAlEliminarMercado, diasDeViaje, eliminarMercado, guardarPrecio, guardarRuta } from '../../dominio/edicion/mercados'
 import { crearRegistro, editarRegistro } from '../../dominio/edicion/simples'
-import type { Caravana, Mercado } from '../../dominio/modelo/comercio'
+import { crearTrato, editarTrato, eliminarTrato, type DatosTrato } from '../../dominio/edicion/tratos'
+import type { Caravana, Mercado, Trato } from '../../dominio/modelo/comercio'
+import type { RecurrenciaProduccion } from '../../dominio/modelo/comunes'
 import { CampoTexto } from '../comunes/Campo'
 import { CampoFecha } from '../comunes/CampoFecha'
+import { CampoFrecuencia } from '../comunes/CampoFrecuencia'
 import { CampoImporte } from '../comunes/CampoImporte'
 import { Casilla } from '../comunes/Casilla'
 import { CabeceraPantalla, Nota } from '../comunes/Panel'
@@ -114,6 +120,140 @@ function DialogoCaravana(props: { dominioId: string; caravana?: Caravana; alCerr
   )
 }
 
+const TRANSPORTES: Record<Trato['transporte'], string> = { propio: 'Lo llevo yo', ajeno: 'Vienen ellos' }
+
+/** El trato recurrente con un mercado (D-131): cada vez que toca, el avance crea su caravana. */
+function DialogoTrato(props: { dominioId: string; trato?: Trato; alCerrar: () => void }) {
+  const { documento, catalogo, editar } = usePartida()
+  const { trato } = props
+  const eq = documento.partida.equivalencias
+  const hoy = documento.partida.fechaActual
+  const [operacion, setOperacion] = useState<Trato['operacion']>(trato?.operacion ?? 'venta')
+  const [mercado, setMercado] = useState(trato?.mercadoId ?? '')
+  const [recurso, setRecurso] = useState(trato?.carga.recursoId ?? '')
+  const [cantidad, setCantidad] = useState(String(trato?.carga.cantidad ?? '').replace('.', ','))
+  const [precio, setPrecio] = useState(valorDe(trato?.precioUnidad, eq))
+  const [transporte, setTransporte] = useState<Trato['transporte']>(trato?.transporte ?? 'propio')
+  const [recurrencia, setRecurrencia] = useState<Recurrencia>(trato?.recurrencia ?? frecuenciaInicial('mensual', hoy))
+  const [activo, setActivo] = useState(trato?.activo ?? true)
+  const [notas, setNotas] = useState(trato?.notas ?? '')
+  const elegido = documento.mercados.find((m) => m.id === mercado)
+  const local = elegido?.localDe === props.dominioId
+  const dias = mercado === '' || local ? null : diasDeViaje(documento, props.dominioId, { tipo: 'mercado', id: mercado })
+  const mercados = documento.mercados.filter((m) => m.localDe === undefined || m.localDe === props.dominioId)
+
+  /** Al elegir mercado y recurso, se precarga el precio anotado. */
+  function precargar(mercadoId: string, recursoId: string): void {
+    const anotado = documento.mercados.find((m) => m.id === mercadoId)?.precios.find((p) => p.recursoId === recursoId)
+    if (anotado !== undefined) {
+      setPrecio(valorDe(anotado.importe, eq))
+    }
+  }
+
+  const viaje =
+    transporte === 'ajeno' || local
+      ? 'El intercambio se hace el mismo día'
+      : dias === null
+        ? undefined
+        : `${dias} días de viaje de ida; vuelve a los ${dias * 2} días`
+
+  return (
+    <DialogoFormulario
+      titulo={trato === undefined ? 'Nuevo trato' : 'Editar trato'}
+      subtitulo={mercado === '' ? undefined : viaje}
+      alCerrar={props.alCerrar}
+      alGuardar={async () => {
+        if (mercado === '' || recurso === '') {
+          throw new Error('Elige el mercado y el recurso')
+        }
+        if (recurrencia.tipo === 'unica') {
+          throw new Error('Un trato se repite: para una sola vez, envía una caravana')
+        }
+        const datos: DatosTrato = {
+          dominioId: props.dominioId,
+          operacion,
+          mercadoId: mercado,
+          carga: { recursoId: recurso, cantidad: decimalDe(cantidad, 'Cantidad', 0.01) },
+          precioUnidad: importeDe(precio, eq),
+          transporte,
+          recurrencia: recurrencia as RecurrenciaProduccion,
+          activo,
+          ...(notas.trim() === '' ? {} : { notas: notas.trim() }),
+        }
+        await editar((doc, sello) =>
+          trato === undefined ? crearTrato(doc, datos, sello).estado : editarTrato(doc, trato.id, datos, sello),
+        )
+      }}
+      eliminar={
+        trato === undefined
+          ? undefined
+          : {
+              titulo: '¿Eliminar el trato?',
+              subtitulo: `${OPERACIONES[trato.operacion]} · ${nombreDelRecurso(catalogo, trato.carga.recursoId)}`,
+              resumen: [{ etiqueta: 'Sus caravanas', valor: 'Se conservan' }],
+              alEliminar: () => editar((doc) => eliminarTrato(doc, trato.id)),
+            }
+      }
+    >
+      <Segmentos<Trato['operacion']>
+        etiqueta="Operación"
+        opciones={[
+          { valor: 'venta', texto: 'Venta' },
+          { valor: 'compra', texto: 'Compra' },
+        ]}
+        valor={operacion}
+        alCambiar={setOperacion}
+      />
+      <CampoOpcion
+        etiqueta="Mercado"
+        valor={mercado}
+        opciones={mercados.map((m) => ({ valor: m.id, texto: m.nombre }))}
+        alCambiar={(id) => {
+          setMercado(id)
+          precargar(id, recurso)
+        }}
+      />
+      <CampoRecurso
+        valor={recurso}
+        alCambiar={(id) => {
+          setRecurso(id)
+          precargar(mercado, id)
+        }}
+      />
+      <CampoTexto etiqueta="Cantidad" modoTeclado="decimal" valor={cantidad} alCambiar={setCantidad} />
+      <CampoImporte etiqueta="Precio por unidad" valor={precio} alCambiar={setPrecio} equivalencias={eq} />
+      <Segmentos<Trato['transporte']>
+        etiqueta="Transporte"
+        opciones={[
+          { valor: 'propio', texto: TRANSPORTES.propio },
+          { valor: 'ajeno', texto: TRANSPORTES.ajeno },
+        ]}
+        valor={transporte}
+        alCambiar={setTransporte}
+      />
+      <CampoFrecuencia
+        etiqueta="Frecuencia"
+        sinUnica
+        valor={recurrencia}
+        alCambiar={setRecurrencia}
+        hoy={hoy}
+        edad={documento.partida.edad}
+        guardada={trato?.recurrencia}
+      />
+      <Casilla etiqueta="Activo" marcada={activo} alCambiar={setActivo} />
+      <CampoTexto etiqueta="Notas" maximo={1000} valor={notas} alCambiar={setNotas} />
+      {transporte === 'propio' && mercado !== '' && !local && dias === null && (
+        <Nota icono="alerta">Anota los días de viaje en el mercado, o elige «Vienen ellos».</Nota>
+      )}
+      <Nota>
+        {operacion === 'venta'
+          ? 'Si un día no hay existencias bastantes, ese envío no se hace y se avisa.'
+          : 'Si un día no hay dinero bastante, esa compra no se hace y se avisa.'}
+      </Nota>
+    </DialogoFormulario>
+  )
+}
+
 /** A10c y la edición de un mercado: nombre, días de viaje desde aquí y precios. */
 function DialogoMercado(props: { dominioId: string; mercado?: Mercado; alCerrar: () => void }) {
   const { documento, editar } = usePartida()
@@ -181,10 +321,10 @@ function DialogoMercado(props: { dominioId: string; mercado?: Mercado; alCerrar:
   )
 }
 
-/** A10: caravanas y mercados. */
+/** A10: caravanas, tratos recurrentes (D-131) y mercados. */
 export function Comercio({ dominioId }: { dominioId: string }) {
   const { documento, catalogo } = usePartida()
-  const [abierto, setAbierto] = useState<{ caravana?: Caravana } | { mercado?: Mercado } | null>(null)
+  const [abierto, setAbierto] = useState<{ caravana?: Caravana } | { mercado?: Mercado } | { trato?: Trato } | null>(null)
   const eq = documento.partida.equivalencias
   const hoy = documento.partida.fechaActual
   const suyas = documento.caravanas.filter((c) => c.dominioId === dominioId)
@@ -217,6 +357,26 @@ export function Comercio({ dominioId }: { dominioId: string }) {
         vacio="Nada en curso"
       />
       <ListaRegistros
+        titulo="Tratos recurrentes"
+        textoAlta="Nuevo trato"
+        alAnadir={() => setAbierto({ trato: undefined })}
+        registros={documento.tratos.filter((t) => t.dominioId === dominioId)}
+        columnas={[{ titulo: 'Trato' }, { titulo: 'Carga' }, { titulo: 'Importe', derecha: true }, { titulo: 'Frecuencia' }, { titulo: 'Próxima vez' }]}
+        nombreDe={(t) => `el trato con ${documento.mercados.find((m) => m.id === t.mercadoId)?.nombre ?? ''}`}
+        fila={(t) => {
+          const proxima = t.activo ? proximaFecha(t.recurrencia, hoy) : null
+          return [
+            `${OPERACIONES[t.operacion]} · ${documento.mercados.find((m) => m.id === t.mercadoId)?.nombre ?? ''} · ${TRANSPORTES[t.transporte].toLowerCase()}`,
+            conUnidad(catalogo, t.carga.recursoId, t.carga.cantidad),
+            formatearOro(redondearMitadArriba(t.precioUnidad.base * t.carga.cantidad), eq),
+            TEXTO_TIPO[t.recurrencia.tipo],
+            t.activo ? (proxima === null ? '—' : fechaCorta(proxima, hoy)) : 'Pausado',
+          ]
+        }}
+        alEditar={(trato) => setAbierto({ trato })}
+        vacio="Ningún trato"
+      />
+      <ListaRegistros
         titulo="Historial de caravanas"
         registros={suyas.filter((c) => c.estado === 'terminada')}
         columnas={columnas}
@@ -239,6 +399,7 @@ export function Comercio({ dominioId }: { dominioId: string }) {
         alEditar={(mercado) => setAbierto({ mercado })}
       />
       {abierto !== null && 'caravana' in abierto && <DialogoCaravana dominioId={dominioId} caravana={abierto.caravana} alCerrar={() => setAbierto(null)} />}
+      {abierto !== null && 'trato' in abierto && <DialogoTrato dominioId={dominioId} trato={abierto.trato} alCerrar={() => setAbierto(null)} />}
       {abierto !== null && 'mercado' in abierto && <DialogoMercado dominioId={dominioId} mercado={abierto.mercado} alCerrar={() => setAbierto(null)} />}
     </>
   )

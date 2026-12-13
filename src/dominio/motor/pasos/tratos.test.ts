@@ -5,6 +5,7 @@ import { catalogosDeEjemplo } from '../../ejemplo/sombraDelEste'
 import type { Trato } from '../../modelo/comercio'
 import type { EstadoPartida } from '../../modelo/documento'
 import { avisosDeTratos } from '../../avisos/tratos'
+import { marcasDelCalendario } from '../../calendario/marcas'
 import { recorrerDias } from '../bucle'
 import { simular } from '../simular'
 import { idsEnSerie } from '../ids'
@@ -134,5 +135,17 @@ describe('el aviso y el resumen de un trato que no se hace (D-131)', () => {
       dominioId: ALDEA,
       texto: expect.stringMatching(/^Trato con Los enanos: la venta de madera no se hizo, no hay existencias bastantes · /),
     })
+  })
+})
+
+describe('los tratos en el calendario (D-131)', () => {
+  it('marca la salida y la vuelta de la caravana del trato, y el envío que no se hará', () => {
+    const conMadera = marcasDelCalendario(partida(), catalogosDeEjemplo(), abril(13), abril(30))
+    expect(conMadera).toContainEqual(expect.objectContaining({ fecha: abril(15), texto: 'Sale caravana Los enanos' }))
+    expect(conMadera).toContainEqual(expect.objectContaining({ fecha: abril(21), texto: 'Vuelve caravana Los enanos' }))
+    const sinMadera = marcasDelCalendario(partida({}, { madera: 0 }), catalogosDeEjemplo(), abril(13), abril(30))
+    expect(sinMadera).toContainEqual(
+      expect.objectContaining({ fecha: abril(15), tipo: 'aviso', texto: 'Trato con Los enanos no se hará', detalle: 'no hay existencias bastantes' }),
+    )
   })
 })

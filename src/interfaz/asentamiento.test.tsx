@@ -97,3 +97,28 @@ describe('pantallas de los asentamientos (fase 8)', () => {
     await exigeValida()
   })
 })
+
+describe('tratos recurrentes (D-131)', () => {
+  it('Bree pacta vender 40 haces de madera a Fornost cada mes, y el trato sale en Comercio', async () => {
+    const { usuario, guardado, exigeValida } = await abrirEjemplo()
+    await usuario.click(menu().getByRole('button', { name: /Bree/ }))
+    await usuario.click(menu().getByRole('button', { name: 'Comercio' }))
+    await usuario.click(boton('Nuevo trato'))
+    await usuario.click(dialogo().getByRole('combobox', { name: 'Mercado' }))
+    await usuario.click(dialogo().getByRole('option', { name: /Fornost/ }))
+    await usuario.click(dialogo().getByRole('combobox', { name: 'Recurso' }))
+    await usuario.click(dialogo().getByRole('option', { name: /Madera/ }))
+    const cantidades = dialogo().getAllByLabelText('Cantidad')
+    await usuario.type(cantidades[0], '40')
+    await usuario.clear(cantidades.at(-1)!)
+    await usuario.type(cantidades.at(-1)!, '2')
+    expect(dialogo().getByText('4 días de viaje de ida; vuelve a los 8 días')).toBeInTheDocument()
+    await usuario.click(dialogo().getByRole('button', { name: 'Guardar' }))
+    await expect.poll(async () => (await guardado()).tratos.length).toBe(1)
+    const trato = (await guardado()).tratos[0]
+    expect(trato).toMatchObject({ dominioId: DOM.bree, operacion: 'venta', transporte: 'propio', activo: true })
+    expect(trato.carga.cantidad).toBe(40)
+    await exigeValida()
+    expect(screen.getByText(/Venta · Fornost · lo llevo yo/)).toBeInTheDocument()
+  })
+})

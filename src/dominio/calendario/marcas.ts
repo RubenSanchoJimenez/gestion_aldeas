@@ -180,5 +180,21 @@ export function marcasDelCalendario(
     })
   }
 
+  // Los envíos de los tratos que no se harán (D-131).
+  const porQue = { existencias: 'no hay existencias bastantes', dinero: 'no hay dinero bastante', ruta: 'faltan los días de viaje' }
+  for (const suceso of recorrido?.sucesos ?? []) {
+    if (suceso.tipo !== 'tratoNoSale') {
+      continue
+    }
+    const trato = estado.tratos.find((t) => t.id === suceso.tratoId)
+    poner({
+      fecha: suceso.fecha,
+      tipo: 'aviso',
+      texto: `Trato con ${trato === undefined ? '' : (mercados.get(trato.mercadoId) ?? '')} no se hará`,
+      detalle: porQue[suceso.motivo],
+      dominioId: suceso.dominioId,
+    })
+  }
+
   return marcas.sort((a, b) => compararFechas(a.fecha, b.fecha))
 }
