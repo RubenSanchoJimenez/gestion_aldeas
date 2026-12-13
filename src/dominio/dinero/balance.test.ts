@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIA } from '../catalogo/inicial'
-import { DOM, LOCAL } from '../ejemplo/ids'
+import { DOM, LOCAL, MERCADO } from '../ejemplo/ids'
 import { documentoDeEjemplo } from '../ejemplo/sombraDelEste'
+import type { Trato } from '../modelo/comercio'
 import type { EstadoPartida } from '../modelo/documento'
 import { balanceMensual } from './balance'
 import { formatearOroProrrateado } from './formato'
@@ -13,6 +14,7 @@ const EQ = EQUIVALENCIAS_POR_DEFECTO
 /** El balance de Bree del ejemplo el 12 de abril (§7 l.1057-1062; A1 y A3). */
 const BREE = {
   entran: 4395714,
+  impuestos: 4395714,
   salen: 5542857,
   tributos: 2500000,
   balance: -1147143,
@@ -55,6 +57,7 @@ describe('balanceMensual', () => {
     const archet = balanceMensual(documentoDeEjemplo(), DOM.archet)
     expect(archet).toEqual({
       entran: 860000,
+      impuestos: 860000,
       salen: 2320000,
       tributos: 2000000,
       balance: -1460000,
@@ -131,5 +134,45 @@ describe('balanceMensual', () => {
     const bree = balanceMensual(estado, DOM.bree)
     expect(bree.entran).toBe(4395714 - 320000)
     expect(bree.balance).toBe(-1147143 - 320000)
+  })
+})
+
+describe('balanceMensual con tratos recurrentes (D-133)', () => {
+  /** El ejemplo con un trato de Bree con Fornost: 40 haces de madera a 0,15 mo. */
+  function conTrato(cambios: Partial<Trato>): EstadoPartida {
+    const estado = documentoDeEjemplo()
+    const trato: Trato = {
+      id: 'trato.madera',
+      dominioId: DOM.bree,
+      operacion: 'venta',
+      mercadoId: MERCADO.fornost,
+      carga: { recursoId: 'recurso.madera', cantidad: 40 },
+      precioUnidad: { base: 15000 },
+      transporte: 'propio',
+      recurrencia: { tipo: 'mensual', diaMes: 15 },
+      activo: true,
+      ...cambios,
+    }
+    return { ...estado, tratos: [trato] }
+  }
+
+  it('una venta mensual suma 6 mo a lo que entra; una compra, a lo que sale; los tributos no cambian', () => {
+    const venta = balanceMensual(conTrato({}), DOM.bree)
+    expect(venta.entran).toBe(BREE.entran + 600000)
+    expect(venta.salen).toBe(BREE.salen)
+    expect(venta.balance).toBe(BREE.balance + 600000)
+    expect(venta.impuestos).toBe(BREE.impuestos)
+    expect(venta.resultadoFiscal).toBe(BREE.resultadoFiscal)
+    const compra = balanceMensual(conTrato({ operacion: 'compra' }), DOM.bree)
+    expect(compra.salen).toBe(BREE.salen + 600000)
+    expect(compra.tributos).toBe(BREE.tributos)
+    expect(compra.resultadoFiscal).toBe(BREE.resultadoFiscal)
+  })
+
+  it('un trato semanal cuenta su equivalente al mes; uno pausado o de otro asentamiento no cuenta', () => {
+    const semanal = balanceMensual(conTrato({ recurrencia: { tipo: 'semanal', diaSemana: 0 } }), DOM.bree)
+    expect(semanal.entran).toBe(BREE.entran + alMes(600000, { tipo: 'semanal', diaSemana: 0 }))
+    expect(balanceMensual(conTrato({ activo: false }), DOM.bree)).toEqual(BREE)
+    expect(balanceMensual(conTrato({ dominioId: DOM.archet }), DOM.bree)).toEqual(BREE)
   })
 })

@@ -138,7 +138,7 @@ function Impuestos({ dominioId }: { dominioId: string }) {
           pie={
             <p className={estilos.suave}>
               {sentido === 'ingreso'
-                ? `+${formatearOroProrrateado(balance.entran, eq)} al mes, con los locales comerciales`
+                ? `+${formatearOroProrrateado(balance.impuestos, eq)} al mes, con los locales comerciales`
                 : `−${formatearOroProrrateado(balance.tributos, eq)} al mes`}
             </p>
           }

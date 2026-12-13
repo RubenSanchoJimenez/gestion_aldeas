@@ -335,6 +335,7 @@ describe('balance mensual y resultado fiscal (§7)', () => {
     const bree = balanceMensual(estado, DOM.bree)
     expect(bree).toEqual({
       entran: 4395714,
+      impuestos: 4395714,
       salen: 5542857,
       tributos: 2500000,
       balance: -1147143,
