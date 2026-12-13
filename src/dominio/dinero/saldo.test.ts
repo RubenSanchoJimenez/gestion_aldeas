@@ -43,7 +43,7 @@ function movimiento(
   }
 }
 
-/** Un EstadoPartida con las 34 claves y todo vacío; cada prueba rellena lo que necesita. */
+/** Un EstadoPartida con las 35 claves y todo vacío; cada prueba rellena lo que necesita. */
 function estadoVacio(): EstadoPartida {
   return {
     partida: {
@@ -57,7 +57,7 @@ function estadoVacio(): EstadoPartida {
       fechaActual: HOY,
       creada: '2026-09-17T08:00:00.000Z',
       actualizada: '2026-09-17T08:00:00.000Z',
-      versionFormato: 1,
+      versionFormato: 2,
       cambiosDesdeUltimoAvance: 0,
     },
     dominios: [],
@@ -86,6 +86,7 @@ function estadoVacio(): EstadoPartida {
     mercados: [],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],

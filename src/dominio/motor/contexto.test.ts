@@ -252,6 +252,6 @@ describe('estadoFinal', () => {
     const documento = congelar(documentoDeEjemplo())
     const final = estadoFinal(crearContexto(documento, HASTA, opciones()))
     expect('avances' in final).toBe(false)
-    expect(Object.keys(final)).toHaveLength(34)
+    expect(Object.keys(final)).toHaveLength(35)
   })
 })

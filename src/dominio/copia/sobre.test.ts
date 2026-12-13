@@ -1,3 +1,4 @@
+import { VERSION_FORMATO } from '../modelo/partida'
 import { describe, expect, it } from 'vitest'
 import { OPCIONES_INICIALES, RECURSOS_INICIALES } from '../catalogo/inicial'
 import type { CatalogoApp } from '../modelo/catalogos'
@@ -35,7 +36,7 @@ function documentoMinimo(): DocumentoPartida {
       fechaActual: { anio: 1640, mes: 4, dia: 12 },
       creada: '2026-09-17T08:00:00.000Z',
       actualizada: '2026-09-17T09:00:00.000Z',
-      versionFormato: 1,
+      versionFormato: 2,
       cambiosDesdeUltimoAvance: 0,
     },
     dominios: [
@@ -76,6 +77,7 @@ function documentoMinimo(): DocumentoPartida {
     mercados: [{ id: 'mer.bree', nombre: 'Bree', localDe: 'dom.bree', precios: [] }],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],
@@ -385,7 +387,7 @@ describe('armarCopia', () => {
     const sobre = armarCopia(documentoMinimo(), catalogoDeLaTablet(), EXPORTADA_EL)
     expect(sobre.app).toBe(MARCA_COPIA)
     expect(sobre.app).toBe('gestion-aldeas')
-    expect(sobre.versionFormato).toBe(1)
+    expect(sobre.versionFormato).toBe(VERSION_FORMATO)
     expect(sobre.exportadaEl).toBe(EXPORTADA_EL)
     expect(sobre.partida.partida.nombre).toBe('La Sombra del Este')
     expect(sobre.catalogos.opciones).toEqual([])
@@ -398,7 +400,7 @@ describe('serializarCopia', () => {
   it('da el mismo texto con el mismo estado, aunque las claves y las colecciones vengan en otro orden', () => {
     const sobre = armarCopia(documentoConCatalogos(), catalogoDeLaTablet(), EXPORTADA_EL)
     expect(serializarCopia(sobre)).toBe(serializarCopia(sobre))
-    expect(serializarCopia(sobre).startsWith('{"app":"gestion-aldeas","versionFormato":1,"exportadaEl":')).toBe(true)
+    expect(serializarCopia(sobre).startsWith('{"app":"gestion-aldeas","versionFormato":2,"exportadaEl":')).toBe(true)
     expect(serializarCopia(JSON.parse(serializarCopia(sobre)) as SobreCopia)).toBe(serializarCopia(sobre))
     const desordenado: SobreCopia = {
       catalogos: {

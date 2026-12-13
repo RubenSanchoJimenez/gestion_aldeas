@@ -53,7 +53,7 @@ describe('la partida y sus dominios', () => {
     expect(PARTIDA.fechaActual).toEqual({ anio: 1640, mes: 4, dia: 12 })
     expect(PARTIDA.edad).toBe('tercera')
     expect(PARTIDA.equivalencias).toEqual(EQ)
-    expect(PARTIDA.versionFormato).toBe(1)
+    expect(PARTIDA.versionFormato).toBe(2)
   })
 
   it('ya tuvo avances y su ración es fija: 1 saco de 30 kg al mes (§6.1, §7)', () => {

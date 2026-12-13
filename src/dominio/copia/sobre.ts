@@ -230,6 +230,7 @@ function ordenarEstado(estado: EstadoPartida): EstadoPartida {
         compararTexto(a.destino.id, b.destino.id),
     ),
     caravanas: ordenarPor(estado.caravanas, (caravana) => caravana.id),
+    tratos: ordenarPor(estado.tratos, (trato) => trato.id),
     unidadesGuarnicion: ordenarPor(estado.unidadesGuarnicion, (unidad) => unidad.id),
     defensas: ordenarPor(estado.defensas, (defensa) => defensa.id),
     animales: ordenarPor(estado.animales, (animal) => animal.id),

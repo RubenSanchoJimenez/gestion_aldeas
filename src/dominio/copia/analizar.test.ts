@@ -1,3 +1,4 @@
+import { VERSION_FORMATO } from '../modelo/partida'
 import { describe, expect, it } from 'vitest'
 import { OPCIONES_INICIALES, RECURSOS_INICIALES } from '../catalogo/inicial'
 import type { CatalogoApp } from '../modelo/catalogos'
@@ -28,7 +29,7 @@ function documentoMinimo(): DocumentoPartida {
       fechaActual: { anio: 1640, mes: 4, dia: 12 },
       creada: '2026-09-17T08:00:00.000Z',
       actualizada: '2026-09-17T09:00:00.000Z',
-      versionFormato: 1,
+      versionFormato: 2,
       cambiosDesdeUltimoAvance: 0,
     },
     dominios: [
@@ -69,6 +70,7 @@ function documentoMinimo(): DocumentoPartida {
     mercados: [{ id: 'mer.bree', nombre: 'Bree', localDe: 'dom.bree', precios: [] }],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],
@@ -124,7 +126,7 @@ describe('analizarCopia', () => {
       return
     }
     expect(resultado.migrada).toBe(false)
-    expect(resultado.desdeVersion).toBe(1)
+    expect(resultado.desdeVersion).toBe(VERSION_FORMATO)
     expect(resultado.copia.partida.partida.id).toBe('p.sombra-del-este')
     expect(resultado.copia.catalogos.recursos.map((recurso) => recurso.id)).toEqual(['recurso.viveres'])
   })
@@ -153,7 +155,7 @@ describe('analizarCopia', () => {
 
   it('una copia de una versión más nueva se rechaza con el mensaje de la especificación', () => {
     const texto = textoRetocado((sobre) => {
-      sobre.versionFormato = 2
+      sobre.versionFormato = VERSION_FORMATO + 1
     })
     expect(analizarCopia(texto)).toEqual({
       ok: false,

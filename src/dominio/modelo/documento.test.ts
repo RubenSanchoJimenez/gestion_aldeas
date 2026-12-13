@@ -54,6 +54,7 @@ const ESTADO_VACIO: EstadoPartida = {
   mercados: [],
   rutas: [],
   caravanas: [],
+  tratos: [],
   unidadesGuarnicion: [],
   defensas: [],
   animales: [],
@@ -88,10 +89,11 @@ const DOCUMENTO: DocumentoPartida = {
 }
 
 describe('EsquemaEstadoPartida', () => {
-  it('tiene 34 claves: la partida y sus 33 colecciones, con produccionesRealizadas (decisión 1)', () => {
+  it('tiene 35 claves: la partida y sus 34 colecciones, con produccionesRealizadas y tratos (decisión 1, D-131)', () => {
     const estado = EsquemaEstadoPartida.parse(ESTADO_VACIO)
     const claves = Object.keys(estado)
-    expect(claves.length).toBe(34)
+    expect(claves.length).toBe(35)
+    expect(claves).toContain('tratos')
     expect(claves[0]).toBe('partida')
     expect(claves).toContain('produccionesRealizadas')
     expect(claves).not.toContain('avances')
@@ -109,7 +111,7 @@ describe('EsquemaEstadoPartida', () => {
     expect(conRuido).toEqual(DOCUMENTO)
     expect('id' in conRuido).toBe(false)
     expect('partidaId' in conRuido).toBe(false)
-    expect(Object.keys(conRuido).length).toBe(35)
+    expect(Object.keys(conRuido).length).toBe(36)
   })
 })
 
@@ -121,7 +123,7 @@ describe('EsquemaAvance y EsquemaDocumentoPartida', () => {
     expect(sinSnapshot.snapshotPrevio).toBeUndefined()
 
     const conSnapshot = EsquemaAvance.parse(DOCUMENTO.avances[1])
-    expect(Object.keys(conSnapshot.snapshotPrevio ?? {}).length).toBe(34)
+    expect(Object.keys(conSnapshot.snapshotPrevio ?? {}).length).toBe(35)
     expect(conSnapshot.snapshotPrevio).not.toHaveProperty('avances')
     expect(conSnapshot.snapshotPrevio).not.toHaveProperty('catalogos')
 
@@ -137,10 +139,10 @@ describe('EsquemaAvance y EsquemaDocumentoPartida', () => {
 })
 
 describe('estadoDe', () => {
-  it('saca del documento las 34 claves del estado, en el orden del esquema y sin avances (§8, §9)', () => {
+  it('saca del documento las 35 claves del estado, en el orden del esquema y sin avances (§8, §9)', () => {
     const estado = estadoDe(DOCUMENTO)
     expect(Object.keys(estado)).toEqual(Object.keys(EsquemaEstadoPartida.shape))
-    expect(Object.keys(estado)).toHaveLength(34)
+    expect(Object.keys(estado)).toHaveLength(35)
     expect(estado).not.toHaveProperty('avances')
     expect(EsquemaEstadoPartida.parse(estado)).toEqual(estado)
   })

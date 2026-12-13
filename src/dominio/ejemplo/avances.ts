@@ -141,6 +141,7 @@ export const SNAPSHOT_10_ABRIL: EstadoPartida = {
   mercados: MERCADOS,
   rutas: RUTAS,
   caravanas: CARAVANAS,
+  tratos: [],
   unidadesGuarnicion: UNIDADES_GUARNICION,
   defensas: DEFENSAS,
   animales: ANIMALES,

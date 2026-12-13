@@ -5,15 +5,17 @@ import type { Id, Instante } from '../dominio/modelo/comunes'
 import type { DocumentoPartida } from '../dominio/modelo/documento'
 import { VERSION_FORMATO } from '../dominio/modelo/partida'
 import type { ResumenPartida } from '../dominio/modelo/resumen'
-import { type BaseDeDatos, VERSION_BASE } from './baseDeDatos'
+import { Dexie } from 'dexie'
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
+import { BaseDeDatos, NOMBRE_BASE, VERSION_BASE } from './baseDeDatos'
 import { baseDePrueba } from './pruebas/baseDePrueba'
 
 /** Instante fijo para que las pruebas no dependan del reloj. */
 const CREADA: Instante = '2026-09-17T09:00:00.000Z'
 
 /**
- * Documento mínimo y completo: la cabecera de la partida, un personaje con su bolsa y las 32 colecciones
- * restantes vacías. Son las 34 claves de EsquemaEstadoPartida más `avances` (tarea 6).
+ * Documento mínimo y completo: la cabecera de la partida, un personaje con su bolsa y las 33 colecciones
+ * restantes vacías. Son las 35 claves de EsquemaEstadoPartida más `avances` (tarea 6).
  */
 function documentoDePrueba(id: Id, nombre: string): DocumentoPartida {
   return {
@@ -57,6 +59,7 @@ function documentoDePrueba(id: Id, nombre: string): DocumentoPartida {
     mercados: [],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],
@@ -114,7 +117,7 @@ afterEach(() => {
 })
 
 describe('estructura de la base', () => {
-  it('abre con la versión 1 y sus cinco tablas, cada una con su clave primaria', async () => {
+  it('abre con su versión y sus cinco tablas, cada una con su clave primaria', async () => {
     await db.open()
     expect(db.verno).toBe(VERSION_BASE)
     expect(db.tables.map((tabla) => tabla.name).sort()).toEqual([
@@ -180,5 +183,29 @@ describe('ajustes de la app', () => {
     // IndexedDB guarda con structured clone y conserva las claves con valor undefined; JSON las quita.
     // Por eso las pruebas de src/datos comparan con toEqual y nunca con toStrictEqual.
     expect(Object.hasOwn(fila?.valor as object, 'notas')).toBe(true)
+  })
+})
+
+describe('subida de versión de la base', () => {
+  it('al abrir una base de la versión 1 lleva sus partidas al formato actual, con tratos vacíos (D-131)', async () => {
+    const fabrica = new IDBFactory()
+    const vieja = new Dexie(NOMBRE_BASE, { indexedDB: fabrica, IDBKeyRange })
+    vieja.version(1).stores({
+      partidas: 'partida.id',
+      resumenes: 'id, abiertaEl, actualizada',
+      opcionesCatalogo: 'id, lista',
+      recursosCatalogo: 'id',
+      ajustes: 'clave',
+    })
+    const documento = documentoDePrueba('p.vieja', 'La vieja') as unknown as Record<string, unknown>
+    const { tratos: _sinTratos, ...guardado } = documento
+    await vieja.table('partidas').put({ ...guardado, partida: { ...(documento.partida as object), versionFormato: 1 } })
+    vieja.close()
+
+    const nueva = new BaseDeDatos(NOMBRE_BASE, { indexedDB: fabrica, IDBKeyRange })
+    const leida = await nueva.partidas.get('p.vieja')
+    expect(leida?.tratos).toEqual([])
+    expect(leida?.partida.versionFormato).toBe(VERSION_FORMATO)
+    nueva.close()
   })
 })

@@ -1,3 +1,4 @@
+import { VERSION_FORMATO } from '../dominio/modelo/partida'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { analizarCopia } from '../dominio/copia/analizar'
 import type { SobreCopia } from '../dominio/copia/sobre'
@@ -88,7 +89,7 @@ function copiaValida(texto: string): SobreCopia {
     throw new Error(`${resultado.mensaje}\n${resultado.detalle ?? ''}`)
   }
   expect(resultado.migrada).toBe(false)
-  expect(resultado.desdeVersion).toBe(1)
+  expect(resultado.desdeVersion).toBe(VERSION_FORMATO)
   return resultado.copia
 }
 
@@ -151,7 +152,7 @@ describe('exportar la copia', () => {
     const archivo = await exportarCopia(origen, PARTIDA, EXPORTACION)
     expect(archivo.nombre).toBe('gestion-aldeas-la-sombra-del-este-2026-09-17.json')
     expect(archivo.sobre.app).toBe('gestion-aldeas')
-    expect(archivo.sobre.versionFormato).toBe(1)
+    expect(archivo.sobre.versionFormato).toBe(VERSION_FORMATO)
     expect(archivo.sobre.exportadaEl).toBe(EXPORTACION)
     expect(archivo.sobre.partida.partida.id).toBe(PARTIDA)
     expect(archivo.texto).toBe(JSON.stringify(JSON.parse(archivo.texto)))

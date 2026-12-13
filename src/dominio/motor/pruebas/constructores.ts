@@ -54,6 +54,7 @@ export function estadoMinimo(fechaActual: Fecha = FECHA_DE_PRUEBA): EstadoPartid
     mercados: [],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],

@@ -50,6 +50,7 @@ const DOCUMENTO: DocumentoPartida = {
   mercados: [],
   rutas: [],
   caravanas: [],
+  tratos: [],
   unidadesGuarnicion: [],
   defensas: [],
   animales: [],

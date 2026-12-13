@@ -3,13 +3,37 @@ import { VERSION_FORMATO } from '../modelo/partida'
 /** Lo que hace una migración: recibe el contenido de un formato y devuelve el del formato siguiente. */
 export type Migracion = (datos: unknown) => unknown
 
-/** MIGRACIONES[n] convierte el contenido del formato n al n + 1; el formato 1 es el primero, así que está vacía (§6.1). */
-export const MIGRACIONES: Readonly<Record<number, Migracion>> = {}
-
 /** El objeto de un valor desconocido, o undefined si no es un objeto llano: lo que llega de un archivo no tiene tipo. */
 function comoObjeto(valor: unknown): Record<string, unknown> | undefined {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor) ? (valor as Record<string, unknown>) : undefined
 }
+
+/** Un estado de partida (lleva `dominios`) con `tratos: []` si no los tiene. */
+function conTratos(valor: unknown): unknown {
+  const estado = comoObjeto(valor)
+  if (estado === undefined || !Array.isArray(estado.dominios) || estado.tratos !== undefined) {
+    return valor
+  }
+  return { ...estado, tratos: [] }
+}
+
+/**
+ * Del 1 al 2: los tratos comerciales (D-131). Recibe el sobre de la copia, con el documento en `partida`, o un
+ * snapshotPrevio, que es un estado suelto.
+ */
+function anadirTratos(datos: unknown): unknown {
+  const sobre = comoObjeto(datos)
+  if (sobre === undefined) {
+    return datos
+  }
+  if (Array.isArray(sobre.dominios)) {
+    return conTratos(sobre)
+  }
+  return sobre.partida === undefined ? sobre : { ...sobre, partida: conTratos(sobre.partida) }
+}
+
+/** MIGRACIONES[n] convierte el contenido del formato n al n + 1 (§6.1). */
+export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: anadirTratos }
 
 /** Aplica una migración al sobre y, aparte, a cada avances[].snapshotPrevio, que es una partida completa. */
 function aplicar(datos: unknown, migracion: Migracion): unknown {
@@ -82,4 +106,17 @@ export function migrar(datos: unknown, desdeVersion: number): unknown {
     contenido = aplicar(contenido, migracion)
   }
   return conVersionFormato(contenido, VERSION_FORMATO)
+}
+
+/**
+ * Un documento de partida guardado en el dispositivo, llevado al formato actual. Se usa al abrir la base cuando
+ * cambia el formato (D-131): los documentos de IndexedDB no pasan por el esquema al leerse.
+ */
+export function migrarDocumento(documento: unknown): unknown {
+  const partida = comoObjeto(comoObjeto(documento)?.partida)
+  const version = partida?.versionFormato
+  if (typeof version !== 'number' || version >= VERSION_FORMATO) {
+    return documento
+  }
+  return comoObjeto(migrar({ versionFormato: version, partida: documento }, version))?.partida
 }

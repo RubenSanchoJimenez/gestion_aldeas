@@ -8,9 +8,9 @@ import { DOM } from './ids'
 import { catalogosDeEjemplo, documentoDeEjemplo } from './sombraDelEste'
 
 describe('documentoDeEjemplo', () => {
-  it('junta las 34 claves del estado y la lista de avances, y devuelve un objeto nuevo (decisión 6)', () => {
+  it('junta las 35 claves del estado y la lista de avances, y devuelve un objeto nuevo (decisión 6)', () => {
     const documento = documentoDeEjemplo()
-    expect(Object.keys(documento)).toHaveLength(35)
+    expect(Object.keys(documento)).toHaveLength(36)
     expect(Object.keys(documento)[0]).toBe('partida')
     expect(Object.keys(documento).at(-1)).toBe('avances')
     expect(documento).not.toHaveProperty('id')

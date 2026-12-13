@@ -8,6 +8,8 @@ import {
   EsquemaImporteMagnitud,
   EsquemaImportePositivo,
   EsquemaNombreLargo,
+  EsquemaNotas,
+  EsquemaRecurrenciaProduccion,
   exige,
 } from './comunes'
 
@@ -73,6 +75,8 @@ export const EsquemaCaravana = z
     estado: z.enum(['programada', 'enRuta', 'terminada']),
     movimientoSalidaId: EsquemaId.optional(),
     movimientoVueltaId: EsquemaId.optional(),
+    /** El trato recurrente que la creó al avanzar días (D-131). */
+    tratoId: EsquemaId.optional(),
   })
   .check(
     exige(
@@ -100,3 +104,22 @@ export const EsquemaCaravana = z
     exige((c) => compararFechas(c.salida, c.vuelta) <= 0, 'La vuelta no puede ser anterior a la salida'),
   )
 export type Caravana = z.infer<typeof EsquemaCaravana>
+
+/**
+ * Trato comercial recurrente de un asentamiento con un mercado (D-131): cada vez que toca, el avance crea una
+ * caravana de compra o de venta con el precio pactado. «propio»: la llevo yo y tarda lo que diga la ruta, ida y
+ * vuelta; «ajeno»: vienen ellos y el intercambio se hace ese mismo día. Sin «Una sola vez»: eso es una caravana.
+ */
+export const EsquemaTrato = z.object({
+  ...CAMPOS_REGISTRO,
+  dominioId: EsquemaId,
+  operacion: z.enum(['compra', 'venta']),
+  mercadoId: EsquemaId,
+  carga: EsquemaCargaCaravana,
+  precioUnidad: EsquemaImportePositivo,
+  transporte: z.enum(['propio', 'ajeno']),
+  recurrencia: EsquemaRecurrenciaProduccion,
+  activo: z.boolean(),
+  notas: EsquemaNotas.optional(),
+})
+export type Trato = z.infer<typeof EsquemaTrato>

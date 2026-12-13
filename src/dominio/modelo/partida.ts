@@ -10,8 +10,11 @@ import {
   exige,
 } from './comunes'
 
-/** Versión del formato del documento y de la copia (§6.1). El formato 1 ya usa Hechizo, TipoLocal y LocalComercial. */
-export const VERSION_FORMATO = 1
+/**
+ * Versión del formato del documento y de la copia (§6.1). El formato 1 ya usa Hechizo, TipoLocal y LocalComercial;
+ * el 2 añade los tratos comerciales (D-131).
+ */
+export const VERSION_FORMATO = 2
 
 /** Cabecera de la partida (§8). Va en la raíz del documento; la clave de Dexie es `partida.id` (decisión 6). */
 export const EsquemaPartida = z

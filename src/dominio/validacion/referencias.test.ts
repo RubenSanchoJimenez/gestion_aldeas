@@ -28,7 +28,7 @@ function documentoMinimo(): DocumentoPartida {
       fechaActual: { anio: 1640, mes: 4, dia: 12 },
       creada: '2026-09-17T08:00:00.000Z',
       actualizada: '2026-09-17T09:00:00.000Z',
-      versionFormato: 1,
+      versionFormato: 2,
       cambiosDesdeUltimoAvance: 0,
     },
     dominios: [
@@ -69,6 +69,7 @@ function documentoMinimo(): DocumentoPartida {
     mercados: [{ id: 'mer.bree', nombre: 'Bree', localDe: 'dom.bree', precios: [] }],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],

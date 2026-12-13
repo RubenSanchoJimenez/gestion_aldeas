@@ -23,8 +23,8 @@ const GUARDADO: Instante = '2026-09-17T12:00:00.000Z'
 const EXPORTACION: Instante = '2026-09-17T13:00:00.000Z'
 
 /**
- * Documento mínimo y completo: la cabecera de la partida, un personaje con su bolsa y las 32 colecciones
- * restantes vacías. Son las 34 claves de EsquemaEstadoPartida más `avances` (tarea 6).
+ * Documento mínimo y completo: la cabecera de la partida, un personaje con su bolsa y las 33 colecciones
+ * restantes vacías. Son las 35 claves de EsquemaEstadoPartida más `avances` (tarea 6).
  */
 function documentoDePrueba(id: Id, nombre: string, personaje: string): DocumentoPartida {
   return {
@@ -68,6 +68,7 @@ function documentoDePrueba(id: Id, nombre: string, personaje: string): Documento
     mercados: [],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],

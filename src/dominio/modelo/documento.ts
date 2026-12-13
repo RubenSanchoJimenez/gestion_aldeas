@@ -20,7 +20,7 @@ import {
 } from './asentamiento'
 import { EsquemaAvanceRegistrado } from './avance'
 import { EsquemaPersonaEntidad, EsquemaUbicacion } from './catalogos'
-import { EsquemaCaravana, EsquemaMercado, EsquemaRuta } from './comercio'
+import { EsquemaCaravana, EsquemaMercado, EsquemaRuta, EsquemaTrato } from './comercio'
 import { EsquemaCaja, EsquemaDominio } from './dominios'
 import { EsquemaDeuda } from './deudas'
 import { EsquemaEventoNarrativo } from './eventos'
@@ -71,6 +71,7 @@ export const EsquemaEstadoPartida = z.object({
   mercados: z.array(EsquemaMercado),
   rutas: z.array(EsquemaRuta),
   caravanas: z.array(EsquemaCaravana),
+  tratos: z.array(EsquemaTrato),
   unidadesGuarnicion: z.array(EsquemaUnidadGuarnicion),
   defensas: z.array(EsquemaDefensa),
   animales: z.array(EsquemaAnimal),
@@ -97,11 +98,11 @@ export const EsquemaDocumentoPartida = EsquemaEstadoPartida.extend({
 })
 export type DocumentoPartida = z.infer<typeof EsquemaDocumentoPartida>
 
-/** Las 34 claves de EstadoPartida, en el orden del esquema. */
+/** Las 35 claves de EstadoPartida, en el orden del esquema. */
 const CLAVES_DEL_ESTADO = Object.keys(EsquemaEstadoPartida.shape) as (keyof EstadoPartida)[]
 
 /**
- * Solo las 34 claves de EsquemaEstadoPartida, sin `avances`: lo que recibe simular y copia snapshotPrevio
+ * Solo las 35 claves de EsquemaEstadoPartida, sin `avances`: lo que recibe simular y copia snapshotPrevio
  * (§8, §9, T12). Comparte las colecciones con el documento, sin copiarlas. Nunca `{ ...documento }`: TypeScript lo
  * acepta como EstadoPartida, pero arrastra `avances` y, con ellos, el snapshotPrevio del último avance.
  */

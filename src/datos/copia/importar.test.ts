@@ -63,7 +63,7 @@ function documentoMinimo(id: Id = 'p.sombra-del-este', nombre = 'La Sombra del E
       fechaActual: { anio: 1640, mes: 4, dia: 12 },
       creada: '2026-09-17T08:00:00.000Z',
       actualizada: '2026-09-17T09:00:00.000Z',
-      versionFormato: 1,
+      versionFormato: 2,
       cambiosDesdeUltimoAvance: 0,
     },
     dominios: [
@@ -104,6 +104,7 @@ function documentoMinimo(id: Id = 'p.sombra-del-este', nombre = 'La Sombra del E
     mercados: [{ id: 'mer.bree', nombre: 'Bree', localDe: 'dom.bree', precios: [] }],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],
@@ -316,7 +317,7 @@ describe('importarCopia', () => {
     })
     expect(resultado.lineas).toEqual([
       'Se ha añadido la partida «La Sombra del Este».',
-      'La copia venía en el formato 0 y se ha actualizado al formato 1.',
+      'La copia venía en el formato 0 y se ha actualizado al formato 2.',
       'Se ha añadido tu categoría «Posadas del camino».',
     ])
   })

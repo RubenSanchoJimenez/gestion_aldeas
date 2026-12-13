@@ -33,7 +33,7 @@ describe('los cuatro avances', () => {
     expect(AVANCES.filter((a) => a.snapshotPrevio !== undefined)).toHaveLength(1)
     expect(AVANCES[3].snapshotPrevio).toBe(SNAPSHOT_10_ABRIL)
     expect(EsquemaEstadoPartida.safeParse(SNAPSHOT_10_ABRIL).success).toBe(true)
-    expect(Object.keys(SNAPSHOT_10_ABRIL)).toHaveLength(34)
+    expect(Object.keys(SNAPSHOT_10_ABRIL)).toHaveLength(35)
     expect(Object.keys(SNAPSHOT_10_ABRIL)).not.toContain('avances')
     expect(SNAPSHOT_10_ABRIL.partida.fechaActual).toEqual({ anio: 1640, mes: 4, dia: 10 })
     expect(SNAPSHOT_10_ABRIL.partida.cambiosDesdeUltimoAvance).toBe(3)

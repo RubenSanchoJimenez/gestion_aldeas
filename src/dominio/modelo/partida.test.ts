@@ -19,7 +19,7 @@ const SOMBRA_DEL_ESTE: Partida = {
 
 describe('EsquemaPartida', () => {
   it('acepta la cabecera de la partida de ejemplo', () => {
-    expect(VERSION_FORMATO).toBe(1)
+    expect(VERSION_FORMATO).toBe(2)
     expect(EsquemaPartida.parse(SOMBRA_DEL_ESTE)).toEqual(SOMBRA_DEL_ESTE)
   })
 
@@ -42,7 +42,7 @@ describe('EsquemaPartida', () => {
 
     expect(EsquemaPartida.safeParse({ ...SOMBRA_DEL_ESTE, kgPorSaco: 25 }).success).toBe(false)
     expect(EsquemaPartida.safeParse({ ...SOMBRA_DEL_ESTE, diasPorSaco: 45 }).success).toBe(false)
-    expect(EsquemaPartida.safeParse({ ...SOMBRA_DEL_ESTE, versionFormato: 2 }).success).toBe(false)
+    expect(EsquemaPartida.safeParse({ ...SOMBRA_DEL_ESTE, versionFormato: 1 }).success).toBe(false)
     expect(EsquemaPartida.safeParse({ ...SOMBRA_DEL_ESTE, cambiosDesdeUltimoAvance: -1 }).success).toBe(false)
   })
 })

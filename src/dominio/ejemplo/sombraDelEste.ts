@@ -48,7 +48,7 @@ import {
 } from './partidaYPersonaje'
 
 /**
- * «La Sombra del Este» entera, tal como está guardada el 12 de abril de 1640 T.E.: las 34 claves del estado
+ * «La Sombra del Este» entera, tal como está guardada el 12 de abril de 1640 T.E.: las 35 claves del estado
  * más la lista de avances (decisión 6). Devuelve una copia propia y completa en cada llamada, para que una prueba
  * que toque una colección o el snapshotPrevio no ensucie a la siguiente.
  */
@@ -81,6 +81,7 @@ export function documentoDeEjemplo(): DocumentoPartida {
     mercados: [...MERCADOS],
     rutas: [...RUTAS],
     caravanas: [...CARAVANAS],
+    tratos: [],
     unidadesGuarnicion: [...UNIDADES_GUARNICION],
     defensas: [...DEFENSAS],
     animales: [...ANIMALES],

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { VERSION_FORMATO } from '../modelo/partida'
-import { MIGRACIONES, migrar } from './migraciones'
+import { MIGRACIONES, migrar, migrarDocumento } from './migraciones'
 
 /** La tabla sin el `Readonly` de su tipo: solo las pruebas inyectan migraciones, y las quitan al terminar. */
 const tabla = MIGRACIONES as Record<number, (datos: unknown) => unknown>
@@ -62,10 +62,34 @@ function marcarMovimientos(datos: unknown): unknown {
 }
 
 describe('MIGRACIONES', () => {
-  it('en el formato 1 la tabla está vacía y migrar deja los datos como están', () => {
-    expect(VERSION_FORMATO).toBe(1)
-    expect(Object.keys(MIGRACIONES)).toEqual([])
+  it('en el formato actual migrar deja los datos como están', () => {
+    expect(VERSION_FORMATO).toBe(2)
+    expect(Object.keys(MIGRACIONES)).toEqual(['1'])
     expect(migrar(sobreDeFormato(VERSION_FORMATO), VERSION_FORMATO)).toEqual(sobreDeFormato(VERSION_FORMATO))
+  })
+
+  it('del 1 al 2 añade tratos vacíos al documento y a cada snapshotPrevio, y respeta los que ya hay (D-131)', () => {
+    const conDominios = (version: number): unknown => {
+      const sobre = como(sobreDeFormato(version))
+      const documento = como(sobre.partida)
+      const avance = lista(documento.avances)[0]
+      return {
+        ...sobre,
+        partida: {
+          ...documento,
+          dominios: [],
+          avances: [{ ...avance, snapshotPrevio: { ...como(avance.snapshotPrevio), dominios: [] } }],
+        },
+      }
+    }
+    const migrado = como(migrar(conDominios(1), 1))
+    const documento = como(migrado.partida)
+    expect(documento.tratos).toEqual([])
+    expect(como(lista(documento.avances)[0].snapshotPrevio).tratos).toEqual([])
+    expect(migrado.versionFormato).toBe(2)
+
+    const yaConTratos = MIGRACIONES[1]({ dominios: [], tratos: [{ id: 'trato.1' }] })
+    expect(como(yaConTratos).tratos).toEqual([{ id: 'trato.1' }])
   })
 })
 
@@ -84,5 +108,16 @@ describe('migrar', () => {
 
   it('lanza si falta la migración de un tramo de la cadena', () => {
     expect(() => migrar(sobreDeFormato(0), 0)).toThrow('No hay ninguna migración del formato 0 al 1')
+  })
+})
+
+describe('migrarDocumento', () => {
+  it('lleva un documento guardado del formato 1 al actual, y deja igual uno que ya lo está (D-131)', () => {
+    const viejo = { partida: { id: 'p.1', versionFormato: 1 }, dominios: [], avances: [] }
+    const nuevo = como(migrarDocumento(viejo))
+    expect(nuevo.tratos).toEqual([])
+    expect(como(nuevo.partida).versionFormato).toBe(VERSION_FORMATO)
+    const actual = { partida: { id: 'p.1', versionFormato: VERSION_FORMATO }, dominios: [], tratos: [], avances: [] }
+    expect(migrarDocumento(actual)).toBe(actual)
   })
 })

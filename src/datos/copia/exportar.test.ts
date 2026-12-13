@@ -1,3 +1,4 @@
+import { VERSION_FORMATO } from '../../dominio/modelo/partida'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { serializarCopia } from '../../dominio/copia/sobre'
 import type { DocumentoPartida } from '../../dominio/modelo/documento'
@@ -34,7 +35,7 @@ function documentoMinimo(): DocumentoPartida {
       fechaActual: { anio: 1640, mes: 4, dia: 12 },
       creada: '2026-09-17T08:00:00.000Z',
       actualizada: '2026-09-17T09:00:00.000Z',
-      versionFormato: 1,
+      versionFormato: 2,
       cambiosDesdeUltimoAvance: 0,
     },
     dominios: [
@@ -87,6 +88,7 @@ function documentoMinimo(): DocumentoPartida {
     mercados: [{ id: 'mer.bree', nombre: 'Bree', localDe: 'dom.bree', precios: [] }],
     rutas: [],
     caravanas: [],
+    tratos: [],
     unidadesGuarnicion: [],
     defensas: [],
     animales: [],
@@ -119,7 +121,7 @@ describe('exportarCopia', () => {
     const archivo = await exportarCopia(db, 'p.sombra-del-este', EXPORTADA_EL)
     expect(archivo.nombre).toBe('gestion-aldeas-la-sombra-del-este-2026-09-17.json')
     expect(archivo.sobre.app).toBe('gestion-aldeas')
-    expect(archivo.sobre.versionFormato).toBe(1)
+    expect(archivo.sobre.versionFormato).toBe(VERSION_FORMATO)
     expect(archivo.sobre.exportadaEl).toBe(EXPORTADA_EL)
     expect(archivo.sobre.partida.partida.id).toBe('p.sombra-del-este')
     expect(archivo.texto).toBe(serializarCopia(archivo.sobre))
