@@ -7,9 +7,9 @@ import { sumarAlMes, type PartidaMensual } from './prorrateo'
 
 /** Las cifras al mes de un asentamiento, en mh (§7 l.1057-1062). */
 export interface BalanceMensual {
-  /** Impuestos y rentas de ingreso + locales con la habitual + ventas de los tratos; Bree 4.395.714 («+44 mo»). */
+  /** Impuestos y rentas de ingreso + locales + ventas de los tratos + ingresos recurrentes; Bree 4.395.714. */
   entran: number
-  /** Salarios + soldadas + tributos + compras de los tratos; Bree 5.542.857 («55,4 mo»). */
+  /** Salarios + soldadas + tributos + compras de los tratos + gastos recurrentes; Bree 5.542.857 («55,4 mo»). */
   salen: number
   /** Solo los tributos; Bree 2.500.000 («−25 mo al mes», A3). */
   tributos: number
@@ -17,16 +17,16 @@ export interface BalanceMensual {
   impuestos: number
   /** entran − salen; Bree −1.147.143 («−11,5 mo»). */
   balance: number
-  /** impuestos − tributos, sin los tratos; Bree 1.895.714 («+19 mo»). */
+  /** impuestos − tributos, sin tratos ni recurrentes; Bree 1.895.714 («+19 mo»). */
   resultadoFiscal: number
 }
 
 /**
- * Balance y resultado fiscal con los habitantes de la fecha actual, sin eventos ni recurrentes del personaje
- * (§7 l.1057-1062; D-027; técnica 2). Cada total (entran, salen y tributos) es una suma exacta de fracciones con
- * un solo redondeo al mh; balance y resultado se restan con esos totales ya redondeados, como hace §7 l.1057.
+ * Balance y resultado fiscal con los habitantes de la fecha actual, sin eventos (§7 l.1057-1062; D-027; técnica 2).
+ * Cada total (entran, salen y tributos) es una suma exacta de fracciones con un solo redondeo al mh; balance y resultado se restan con esos totales ya redondeados, como hace §7 l.1057.
  * Los locales entran con su equivalente mensual: la producción habitual y el estado del último tramo (D-028).
- * Los tratos activos cuentan lo pactado, con su equivalente al mes: la venta entra y la compra sale (D-133).
+ * Los tratos activos cuentan lo pactado, con su equivalente al mes: la venta entra y la compra sale (D-133). Los
+ * gastos e ingresos recurrentes activos de su caja, igual (D-134). Ni unos ni otros cambian el resultado fiscal.
  */
 export function balanceMensual(estado: EstadoPartida, dominioId: Id): BalanceMensual {
   const habitantes = habitantesDe(estado, dominioId, estado.partida.fechaActual)
@@ -46,6 +46,17 @@ export function balanceMensual(estado: EstadoPartida, dominioId: Id): BalanceMen
   }
   const ventas: PartidaMensual[] = []
   const compras: PartidaMensual[] = []
+  for (const regla of estado.recurrentes) {
+    if (regla.cuentaId !== dominioId || !regla.activo) {
+      continue
+    }
+    const partida: PartidaMensual = { base: regla.importe.base, recurrencia: regla.recurrencia }
+    if (regla.tipo === 'ingreso') {
+      ventas.push(partida)
+    } else {
+      compras.push(partida)
+    }
+  }
   for (const trato of estado.tratos) {
     if (trato.dominioId !== dominioId || !trato.activo) {
       continue

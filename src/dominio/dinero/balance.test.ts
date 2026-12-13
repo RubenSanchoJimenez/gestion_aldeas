@@ -83,7 +83,7 @@ describe('balanceMensual', () => {
     expect(balanceMensual(ejemploEl(19, 4), DOM.bree)).toEqual(BREE)
   })
 
-  it('un gasto o un ingreso de J5 que usa la caja de Bree no cuenta (D-027)', () => {
+  it('un gasto de J5 que usa la caja de Bree es de Bree y cuenta en lo que sale (D-134, sustituye a D-027)', () => {
     const estado = documentoDeEjemplo()
     estado.recurrentes = [
       ...estado.recurrentes,
@@ -99,7 +99,11 @@ describe('balanceMensual', () => {
         activo: true,
       },
     ]
-    expect(balanceMensual(estado, DOM.bree)).toEqual(BREE)
+    expect(balanceMensual(estado, DOM.bree)).toEqual({
+      ...BREE,
+      salen: BREE.salen + 1000000,
+      balance: BREE.balance - 1000000,
+    })
   })
 
   it('el impuesto por habitante usa los habitantes de la fecha actual, no los de un cambio futuro (§3)', () => {

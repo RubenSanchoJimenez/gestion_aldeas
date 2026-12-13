@@ -304,7 +304,8 @@ export function eliminarAsentamiento<E extends EstadoPartida>(
       delete sin.cuentaAltaId
       return sin
     }),
-    recurrentes: suyos(base.recurrentes).map((r) => ({ ...r, cuentaId: aBolsa(r.cuentaId) })),
+    // D-134: un recurrente es de la caja que paga o cobra; con ella se va.
+    recurrentes: suyos(base.recurrentes).filter((r) => r.cuentaId !== id),
     inversiones: base.inversiones.map((i) => {
       const nueva = { ...i, cuentaBeneficiosId: aBolsa(i.cuentaBeneficiosId) }
       if (nueva.cuentaCapitalId === id) {

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { frecuenciaInicial, proximaFecha, TEXTO_TIPO } from '../../dominio/calendario/formularioFrecuencia'
 import type { Recurrencia } from '../../dominio/calendario/recurrencia'
 import { formatearOro } from '../../dominio/dinero/formato'
-import { crearRecurrente, editarRecurrente } from '../../dominio/edicion/recurrentes'
+import { crearRecurrente, editarRecurrente, recurrentesDe } from '../../dominio/edicion/recurrentes'
 import { cambiarActivo, eliminarRecurrente } from '../../dominio/edicion/reglas'
 import type { RecurrenteDinero } from '../../dominio/modelo/movimientos'
 import { Boton, BotonIcono } from '../comunes/Boton'
@@ -13,7 +13,7 @@ import { Casilla } from '../comunes/Casilla'
 import { CabeceraPantalla, Nota, Panel } from '../comunes/Panel'
 import { Segmentos } from '../comunes/Segmentos'
 import { Tabla } from '../comunes/Tabla'
-import { CampoCategoria, CampoCuenta } from '../formulario/campos'
+import { CampoCategoria } from '../formulario/campos'
 import { DialogoFormulario } from '../formulario/DialogoFormulario'
 import { fechaCorta, importeDe, valorDe } from '../formulario/valores'
 import { usePartida } from '../partida/contexto'
@@ -29,7 +29,6 @@ function DialogoRecurrente(props: { dominioId: string; regla?: RecurrenteDinero;
   const [concepto, setConcepto] = useState(regla?.concepto ?? '')
   const [importe, setImporte] = useState(valorDe(regla?.importe, eq))
   const [categoria, setCategoria] = useState(regla?.categoriaId ?? '')
-  const [cuenta, setCuenta] = useState(regla?.cuentaId ?? props.dominioId)
   const [recurrencia, setRecurrencia] = useState<Recurrencia>(regla?.recurrencia ?? frecuenciaInicial('mensual', hoy))
   const [activo, setActivo] = useState(regla?.activo ?? true)
 
@@ -37,13 +36,14 @@ function DialogoRecurrente(props: { dominioId: string; regla?: RecurrenteDinero;
     if (categoria === '') {
       throw new Error('Elige una categoría')
     }
+    // D-134: el gasto o el ingreso es de la caja (o la bolsa) de esta pantalla, que es la que paga o cobra.
     const datos = {
-      dominioId: regla?.dominioId ?? props.dominioId,
+      dominioId: props.dominioId,
       tipo,
       concepto,
       importe: importeDe(importe, eq),
       categoriaId: categoria,
-      cuentaId: cuenta,
+      cuentaId: props.dominioId,
       recurrencia,
       activo,
       notas: regla?.notas,
@@ -83,7 +83,6 @@ function DialogoRecurrente(props: { dominioId: string; regla?: RecurrenteDinero;
       <CampoTexto etiqueta="Concepto" maximo={120} valor={concepto} alCambiar={setConcepto} />
       <CampoImporte etiqueta="Importe" valor={importe} alCambiar={setImporte} equivalencias={eq} />
       <CampoCategoria valor={categoria} alCambiar={setCategoria} />
-      <CampoCuenta etiqueta={tipo === 'gasto' ? 'Sale de' : 'Entra en'} valor={cuenta} alCambiar={setCuenta} />
       <CampoFrecuencia
         etiqueta="Frecuencia"
         etiquetaFecha={tipo === 'gasto' ? 'Primer pago' : 'Primer cobro'}
@@ -98,24 +97,22 @@ function DialogoRecurrente(props: { dominioId: string; regla?: RecurrenteDinero;
   )
 }
 
-/** J5: gastos e ingresos recurrentes. */
-export function Recurrentes({ dominioId }: { dominioId: string }) {
+/** J5: gastos e ingresos recurrentes del personaje y, en Tesorería, de cada asentamiento (D-134). */
+export function Recurrentes({ dominioId, conCabecera = true }: { dominioId: string; conCabecera?: boolean }) {
   const { documento, editar } = usePartida()
   const [abierto, setAbierto] = useState<RecurrenteDinero | 'nuevo' | null>(null)
   const eq = documento.partida.equivalencias
   const hoy = documento.partida.fechaActual
-  const reglas = documento.recurrentes.filter((r) => r.dominioId === dominioId)
+  const reglas = recurrentesDe(documento, dominioId)
+  const anadir = (
+    <Boton variante="principal" icono="mas" alPulsar={() => setAbierto('nuevo')}>
+      Añadir gasto o ingreso
+    </Boton>
+  )
 
   return (
     <>
-      <CabeceraPantalla
-        titulo="Gastos e ingresos recurrentes"
-        acciones={
-          <Boton variante="principal" icono="mas" alPulsar={() => setAbierto('nuevo')}>
-            Añadir gasto o ingreso
-          </Boton>
-        }
-      />
+      {conCabecera ? <CabeceraPantalla titulo="Gastos e ingresos recurrentes" acciones={anadir} /> : <div>{anadir}</div>}
       {(['gasto', 'ingreso'] as const).map((tipo) => {
         const suyas = reglas.filter((r) => r.tipo === tipo)
         return (

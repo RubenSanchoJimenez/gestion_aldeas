@@ -7,12 +7,20 @@ import { buscarPorId, reemplazarPorId, type Creado, type Sello } from './registr
 /** Lo que pide el formulario «Gasto e ingreso recurrente» (J5). */
 export type DatosRecurrente = Omit<RecurrenteDinero, 'id' | 'editadoEl'>
 
+/**
+ * Los gastos e ingresos recurrentes de un dominio: los de su caja o su bolsa (D-134). Un recurrente es de la cuenta
+ * que paga o cobra, aunque se creara desde el personaje con otra cuenta.
+ */
+export function recurrentesDe(estado: EstadoPartida, dominioId: Id): RecurrenteDinero[] {
+  return estado.recurrentes.filter((r) => r.cuentaId === dominioId)
+}
+
 export function crearRecurrente<E extends EstadoPartida>(estado: E, datos: DatosRecurrente, sello: Sello): Creado<E> {
   if (datos.concepto.trim() === '') {
     throw new Error('Escribe un concepto')
   }
   const id = sello.nuevoId()
-  const regla: RecurrenteDinero = sinVacios({ id, ...datos, concepto: datos.concepto.trim() })
+  const regla: RecurrenteDinero = sinVacios({ id, ...datos, dominioId: datos.cuentaId, concepto: datos.concepto.trim() })
   return { estado: { ...estado, recurrentes: [...estado.recurrentes, regla] }, id }
 }
 
@@ -30,6 +38,7 @@ export function editarRecurrente<E extends EstadoPartida>(
   const nueva: RecurrenteDinero = sinVacios({
     ...actual,
     ...datos,
+    dominioId: datos.cuentaId,
     concepto: datos.concepto.trim(),
     notas: datos.notas,
     unidadDiaria: datos.unidadDiaria,

@@ -28,7 +28,7 @@ async function abrirEjemplo() {
 
 const SECCIONES = ['Resumen', 'Tesorería', 'Población', 'Personal', 'Producción', 'Animales', 'Comercio', 'Eventos']
 const PESTANAS: Record<string, string[]> = {
-  Tesorería: ['Impuestos y rentas', 'Locales comerciales', 'Deudas'],
+  Tesorería: ['Impuestos y rentas', 'Gastos e ingresos', 'Locales comerciales', 'Deudas'],
   Personal: ['Guarnición', 'Armería'],
   Producción: ['Almacén', 'Obras'],
 }
@@ -120,5 +120,27 @@ describe('tratos recurrentes (D-131)', () => {
     expect(trato.carga.cantidad).toBe(40)
     await exigeValida()
     expect(screen.getByText(/Venta · Fornost · lo llevo yo/)).toBeInTheDocument()
+  })
+})
+
+describe('gastos e ingresos recurrentes de un asentamiento (D-134)', () => {
+  it('desde Tesorería de Bree se añade un gasto que paga la caja de Bree y cuenta en su balance', async () => {
+    const { usuario, guardado, exigeValida } = await abrirEjemplo()
+    await usuario.click(menu().getByRole('button', { name: /Bree/ }))
+    await usuario.click(menu().getByRole('button', { name: 'Tesorería' }))
+    await usuario.click(screen.getByRole('radio', { name: 'Gastos e ingresos' }))
+    expect(screen.queryByText('Posada El Poney Pisador')).not.toBeInTheDocument()
+    await usuario.click(boton('Añadir gasto o ingreso'))
+    expect(dialogo().queryByText('Sale de')).not.toBeInTheDocument()
+    await usuario.type(dialogo().getByLabelText('Concepto'), 'Mantenimiento del puente')
+    await usuario.type(dialogo().getByLabelText('Cantidad'), '2')
+    await usuario.click(dialogo().getByRole('combobox', { name: 'Categoría' }))
+    await usuario.click(dialogo().getByRole('option', { name: /Gastos recurrentes/ }))
+    await usuario.click(dialogo().getByRole('button', { name: 'Guardar' }))
+    await expect.poll(async () => (await guardado()).recurrentes.length).toBe(5)
+    const nuevo = (await guardado()).recurrentes.at(-1)!
+    expect(nuevo).toMatchObject({ dominioId: DOM.bree, cuentaId: DOM.bree, concepto: 'Mantenimiento del puente' })
+    await exigeValida()
+    expect(await screen.findByText('Mantenimiento del puente')).toBeInTheDocument()
   })
 })

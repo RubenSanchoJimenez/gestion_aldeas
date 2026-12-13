@@ -28,6 +28,7 @@ import { CabeceraPantalla, Nota } from '../comunes/Panel'
 import { Segmentos } from '../comunes/Segmentos'
 import { Deudas } from '../dominio/Deudas'
 import { Libro } from '../dominio/Libro'
+import { Recurrentes } from '../personaje/Recurrentes'
 import { CampoCategoria, CampoOpcion, CampoPersona, NINGUNO } from '../formulario/campos'
 import { DialogoFormulario } from '../formulario/DialogoFormulario'
 import { decimalDe, enteroDe, importeDe, valorDe } from '../formulario/valores'
@@ -385,7 +386,7 @@ function Locales({ dominioId }: { dominioId: string }) {
   )
 }
 
-type Pestana = 'caja' | 'impuestos' | 'locales' | 'deudas'
+type Pestana = 'caja' | 'impuestos' | 'recurrentes' | 'locales' | 'deudas'
 
 /** A2, A2b, A3 y A3b: la tesorería de un asentamiento, en pestañas. */
 export function Tesoreria({ dominioId }: { dominioId: string }) {
@@ -399,6 +400,7 @@ export function Tesoreria({ dominioId }: { dominioId: string }) {
         opciones={[
           { valor: 'caja', texto: 'Caja y movimientos' },
           { valor: 'impuestos', texto: 'Impuestos y rentas' },
+          { valor: 'recurrentes', texto: 'Gastos e ingresos' },
           { valor: 'locales', texto: 'Locales comerciales' },
           { valor: 'deudas', texto: 'Deudas' },
         ]}
@@ -407,6 +409,7 @@ export function Tesoreria({ dominioId }: { dominioId: string }) {
       />
       {pestana === 'caja' && <Libro key={dominioId} dominioId={dominioId} titulo="Caja y movimientos" enPestana />}
       {pestana === 'impuestos' && <Impuestos dominioId={dominioId} />}
+      {pestana === 'recurrentes' && <Recurrentes dominioId={dominioId} conCabecera={false} />}
       {pestana === 'locales' && <Locales dominioId={dominioId} />}
       {pestana === 'deudas' && <Deudas dominioId={dominioId} conCabecera={false} />}
     </>
