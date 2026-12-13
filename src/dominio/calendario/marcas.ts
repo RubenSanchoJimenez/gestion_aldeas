@@ -58,7 +58,8 @@ export function marcasDelCalendario(
     }
   }
 
-  // Cobros y pagos: los de reglas que no son diarias, y los programados.
+  // Cobros y pagos: los de reglas que no son diarias, los programados y los de las caravanas, también las de los
+  // tratos: la compra paga el día que sale y la venta cobra el día que vuelve (D-132).
   const diarias = new Set(
     [...estado.recurrentes, ...estado.impuestosRentas]
       .filter((r) => r.recurrencia.tipo === 'diaria')
@@ -67,7 +68,7 @@ export function marcasDelCalendario(
   const programados = new Set(estado.movimientos.filter((m) => m.programado).map((m) => m.id))
   for (const m of futuro.movimientos) {
     const deRegla = m.regla !== undefined && !diarias.has(m.regla.id)
-    if (!deRegla && !programados.has(m.id)) {
+    if (!deRegla && !programados.has(m.id) && m.vinculo?.tipo !== 'caravana') {
       continue
     }
     poner({

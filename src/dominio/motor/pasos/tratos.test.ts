@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Fecha } from '../../calendario/fecha'
 import { CATEGORIA, RECURSO } from '../../catalogo/inicial'
-import { catalogosDeEjemplo } from '../../ejemplo/sombraDelEste'
+import { DOM } from '../../ejemplo/ids'
+import { catalogosDeEjemplo, documentoDeEjemplo } from '../../ejemplo/sombraDelEste'
 import type { Trato } from '../../modelo/comercio'
 import type { EstadoPartida } from '../../modelo/documento'
 import { avisosDeTratos } from '../../avisos/tratos'
@@ -146,6 +147,27 @@ describe('los tratos en el calendario (D-131)', () => {
     const sinMadera = marcasDelCalendario(partida({}, { madera: 0 }), catalogosDeEjemplo(), abril(13), abril(30))
     expect(sinMadera).toContainEqual(
       expect.objectContaining({ fecha: abril(15), tipo: 'aviso', texto: 'Trato con Los enanos no se hará', detalle: 'no hay existencias bastantes' }),
+    )
+  })
+})
+
+describe('el dinero de las caravanas en el calendario (D-132)', () => {
+  it('el cobro de una venta sale el día que vuelve y el pago de una compra el día que sale', () => {
+    const venta = marcasDelCalendario(partida(), catalogosDeEjemplo(), abril(13), abril(30))
+    expect(venta).toContainEqual(
+      expect.objectContaining({ fecha: abril(21), tipo: 'cobro', dominioId: ALDEA, texto: 'Caravana: venta de madera en Los enanos' }),
+    )
+    const compra = marcasDelCalendario(partida({ operacion: 'compra' }), catalogosDeEjemplo(), abril(13), abril(30))
+    expect(compra).toContainEqual(
+      expect.objectContaining({ fecha: abril(15), tipo: 'pago', dominioId: ALDEA, texto: 'Caravana: compra de madera en Los enanos' }),
+    )
+  })
+
+  it('en el ejemplo, la cerveza de Fornost cobra el 18 de abril', () => {
+    const doc = documentoDeEjemplo()
+    const marcas = marcasDelCalendario(doc, catalogosDeEjemplo(), abril(13), abril(30))
+    expect(marcas).toContainEqual(
+      expect.objectContaining({ fecha: abril(18), tipo: 'cobro', dominioId: DOM.bree, detalle: expect.stringMatching(/\+24 mo$/) }),
     )
   })
 })
