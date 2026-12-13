@@ -104,6 +104,9 @@ function anotarCatalogosDe(estado: EstadoPartida, opciones: Set<Id>, recursos: S
   for (const caravana of estado.caravanas) {
     recursos.add(caravana.carga.recursoId)
   }
+  for (const trato of estado.tratos) {
+    recursos.add(trato.carga.recursoId)
+  }
   for (const evento of estado.eventos) {
     for (const efecto of evento.efectos) {
       // «categoriaCoste» no se anota: su id es una clave fija (salarios, soldadas, tributos o gastos), no una opción.

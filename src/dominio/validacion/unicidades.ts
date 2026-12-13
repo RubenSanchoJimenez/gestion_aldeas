@@ -78,6 +78,7 @@ function idsDelDocumento(documento: DocumentoPartida): { ruta: string; id: Id }[
   documento.localesComerciales.forEach((l, i) => anota(`localesComerciales[${i}].id`, l.id))
   documento.mercados.forEach((m, i) => anota(`mercados[${i}].id`, m.id))
   documento.caravanas.forEach((c, i) => anota(`caravanas[${i}].id`, c.id))
+  documento.tratos.forEach((t, i) => anota(`tratos[${i}].id`, t.id))
   documento.unidadesGuarnicion.forEach((u, i) => anota(`unidadesGuarnicion[${i}].id`, u.id))
   documento.defensas.forEach((d, i) => anota(`defensas[${i}].id`, d.id))
   documento.animales.forEach((a, i) => anota(`animales[${i}].id`, a.id))

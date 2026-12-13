@@ -587,6 +587,14 @@ export function validarReferencias(documento: DocumentoPartida, catalogos: Catal
     }
   })
 
+  // D-131: el tratoId de una caravana es solo informativo (puede quedar suelto); no se comprueba.
+  documento.tratos.forEach((t, i) => {
+    const r = `tratos[${i}]`
+    exige(asentamientos.has(t.dominioId), `${r}.dominioId`, `No existe el asentamiento «${t.dominioId}»`)
+    exige(mercados.has(t.mercadoId), `${r}.mercadoId`, `No existe el mercado «${t.mercadoId}»`)
+    exige(recursos.has(t.carga.recursoId), `${r}.carga.recursoId`, `No existe el recurso «${t.carga.recursoId}»`)
+  })
+
   // ---- Guarnición, defensas, animales y armería ---------------------------
   documento.unidadesGuarnicion.forEach((u, i) => {
     const r = `unidadesGuarnicion[${i}]`

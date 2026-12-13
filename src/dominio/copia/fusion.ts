@@ -382,6 +382,10 @@ function remapearEstado(estado: EstadoPartida, cambiar: (id: Id) => Id): EstadoP
       ...caravana,
       carga: { ...caravana.carga, recursoId: cambiar(caravana.carga.recursoId) },
     })),
+    tratos: estado.tratos.map((trato) => ({
+      ...trato,
+      carga: { ...trato.carga, recursoId: cambiar(trato.carga.recursoId) },
+    })),
     eventos: estado.eventos.map((evento) => ({
       ...evento,
       efectos: evento.efectos.map((efecto) => remapearEfectoEvento(efecto, cambiar)),

@@ -183,6 +183,11 @@ export function bloqueoAlEliminarFila(
         : (estado.mercados.find((m) => m.id === caravanaQueNecesita.mercadoId)?.nombre ?? (caravanaQueNecesita.mercadoId ?? ''))
     return `La caravana de ${caravanaQueNecesita.operacion} a ${destino} necesita esta fila`
   }
+  const tratoQueNecesita = estado.tratos.find((t) => t.dominioId === dominioId && t.carga.recursoId === recursoId)
+  if (tratoQueNecesita !== undefined) {
+    const mercado = estado.mercados.find((m) => m.id === tratoQueNecesita.mercadoId)?.nombre ?? tratoQueNecesita.mercadoId
+    return `El trato con ${mercado} necesita esta fila`
+  }
   const entradaQueNecesita = estado.entradasAlmacen.find(
     (e) => !e.aplicada && e.dominioId === dominioId && e.recursoId === recursoId,
   )

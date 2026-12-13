@@ -339,6 +339,7 @@ export function eliminarAsentamiento<E extends EstadoPartida>(
         !(r.destino.tipo === 'mercado' && r.destino.id === mercadoLocal),
     ),
     caravanas: suyos(base.caravanas),
+    tratos: suyos(base.tratos).filter((t) => t.mercadoId !== mercadoLocal),
     unidadesGuarnicion: suyos(base.unidadesGuarnicion),
     defensas: suyos(base.defensas),
     animales: suyos(base.animales),

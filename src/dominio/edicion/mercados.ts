@@ -80,7 +80,7 @@ function caravanasSinTerminar(estado: EstadoPartida, mercadoId: Id): number {
   return estado.caravanas.filter((c) => c.mercadoId === mercadoId && c.estado !== 'terminada').length
 }
 
-/** El local no se elimina; tampoco con caravanas en ruta o programadas (§6.4; D-059). */
+/** El local no se elimina; tampoco con caravanas en ruta o programadas (§6.4; D-059) ni con tratos (D-131). */
 export function bloqueoAlEliminarMercado(estado: EstadoPartida, id: Id): string | null {
   const mercado = buscarPorId(estado.mercados, id)
   if (mercado.localDe !== undefined) {
@@ -88,7 +88,13 @@ export function bloqueoAlEliminarMercado(estado: EstadoPartida, id: Id): string 
   }
   const n = caravanasSinTerminar(estado, id)
   if (n === 0) {
-    return null
+    const tratos = estado.tratos.filter((t) => t.mercadoId === id).length
+    if (tratos === 0) {
+      return null
+    }
+    return tratos === 1
+      ? `${mercado.nombre} tiene 1 trato: elimínalo antes`
+      : `${mercado.nombre} tiene ${tratos} tratos: elimínalos antes`
   }
   return n === 1
     ? `${mercado.nombre} tiene 1 caravana sin terminar: espera a que vuelva o elimínala antes`
